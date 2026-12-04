@@ -168,6 +168,11 @@ Common flows, from first pairing to locking the channel down:
   message whose `user_id` attribute is an operator. These change only where this
   session listens and how (mention-only or ambient), so no terminal confirmation
   is needed.
+- **Joining a channel.** For a public channel, the `join_channel` MCP tool joins
+  in Slack and opts the channel in, in one step. Pass the operator's message as
+  `requested_by`; the server checks in code that an operator sent it. The bot app
+  needs the `channels:join` scope. For a private channel, a member must
+  `/invite` the bot first; then opt in with `channel <id>`.
 - **Terminal-only.** `pair`, `add`, `policy`, `--allow` with a user ID that is
   not an operator, and any `allowBotIds`, `adminCommands`, `audit` or policy-rule
   change. These decide who else can reach or command the session. Refuse them
