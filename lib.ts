@@ -170,7 +170,15 @@ export interface Access {
  *  (Gemini review, PR #275). */
 export function getChannelPolicy(access: Access, channelId: string): ChannelPolicy | undefined {
   const channels = access.channels
-  return channels && Object.hasOwn(channels, channelId) ? channels[channelId] : undefined
+  if (!channels || !Object.hasOwn(channels, channelId)) return undefined
+  const policy = channels[channelId]
+  // DrillerDB fork: agents now write channel entries when an operator asks
+  // from Slack. An entry without an allowFrom array made every gate throw
+  // on `policy.allowFrom.length` and silently drop the channel's messages
+  // (seen 2026-11-17). A missing allowFrom means no per-channel user filter,
+  // the same as the documented `[]`.
+  if (policy && !Array.isArray(policy.allowFrom)) return { ...policy, allowFrom: [] }
+  return policy
 }
 
 export type GateAction = 'deliver' | 'drop' | 'pair'
