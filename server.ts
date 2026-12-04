@@ -202,6 +202,7 @@ if (_verifyPath !== null) {
   }
 }
 
+import { pluginDir, readGitCommit, writeRunningRecord } from './running-record.ts'
 import { releaseSocketLock, tryAcquireSocketLock } from './socket-lock.ts'
 import {
   createSessionSupervisor,
@@ -222,6 +223,7 @@ const ENV_FILE = join(STATE_DIR, '.env')
 const ACCESS_FILE = join(STATE_DIR, 'access.json')
 const INBOX_DIR = join(STATE_DIR, 'inbox')
 const SOCKET_LOCK_FILE = join(STATE_DIR, 'socket.lock')
+const PROCESS_STARTED_AT = new Date().toISOString()
 const DEFAULT_CHUNK_LIMIT = 4000
 
 // File-exfil allowlist: additional roots beyond INBOX_DIR from which the
@@ -4527,6 +4529,25 @@ async function main(): Promise<void> {
       try {
         await socket.start()
         console.error('[slack] Socket Mode connected')
+        // DrillerDB fork: record which commit this connection runs, so a
+        // deploy can tell which sessions still need a plugin reconnect.
+        try {
+          const dir = pluginDir()
+          const commit = readGitCommit(dir)
+          writeRunningRecord(STATE_DIR, {
+            pid: process.pid,
+            commit,
+            plugin_dir: dir,
+            started_at: PROCESS_STARTED_AT,
+            connected_at: new Date().toISOString(),
+          })
+          console.error(`[slack] running commit ${commit.slice(0, 7)} from ${dir}`)
+        } catch (err) {
+          console.error(
+            '[slack] running.json write failed:',
+            err instanceof Error ? err.message : String(err),
+          )
+        }
         return
       } catch (err) {
         attempt += 1
