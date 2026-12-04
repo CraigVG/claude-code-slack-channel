@@ -497,7 +497,7 @@ function formatRateLimit(
     ':bar_chart: *Effective peer-bot limits for this channel:*',
     `• Per-bot: ${describeLimit(peerBot)}`,
     `• Channel breaker: ${describeLimit(channel)}`,
-    '_Tuning is terminal-only — edit the channel policy via `/slack-channel:access`._',
+    '_Tuning: edit the channel policy via `/slack-channel:access` (an operator can ask the agent in Slack)._',
   ].join('\n')
 }
 
