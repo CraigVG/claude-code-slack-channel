@@ -9220,7 +9220,8 @@ describe('JournalEvent', () => {
     // session.activate_rejected (ccsc-4e9bf backpressure).
     // If this number drifts, update the doc count in journal.ts's header
     // comment too.
-    expect(kinds).toHaveLength(37)
+    // + 2 access.channel_join kinds (DrillerDB fork join_channel).
+    expect(kinds).toHaveLength(39)
     expect(kinds).toContain('session.activate_rejected')
     expect(kinds).toContain('manifest.read')
     expect(kinds).toContain('manifest.read.cached')

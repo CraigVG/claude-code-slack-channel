@@ -13,7 +13,7 @@
  *     v:        1,                          // schema version; chain refuses mixed versions
  *     ts:       '2026-04-19T12:34:56.789Z', // ISO-8601 UTC with ms precision
  *     seq:      42,                         // monotonic per chain
- *     kind:     'gate.inbound.drop',        // discriminated union of 37 event kinds
+ *     kind:     'gate.inbound.drop',        // discriminated union of 39 event kinds
  *     toolName?: 'reply',
  *     input?:   { chat_id: 'C01', text: '...' },     // post-redaction
  *     outcome?: 'allow' | 'deny' | 'require' | 'drop' | 'n/a',
@@ -144,9 +144,14 @@ export const EventKind = z.enum([
   // publish_manifest call, carrying the replaced-count so operators can see
   // how many prior manifests were unpinned during the replace sweep.
   'manifest.publish',
+  // DrillerDB fork: join_channel (join-channel.ts). An operator-requested
+  // channel join, and a refused attempt (not an operator, unknown request
+  // message, missing scope, private channel).
+  'access.channel_join',
+  'access.channel_join.denied',
 ])
 
-/** TypeScript string union of the 37 event kinds. */
+/** TypeScript string union of the 39 event kinds. */
 export type EventKind = z.infer<typeof EventKind>
 
 // ---------------------------------------------------------------------------
